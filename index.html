@@ -47,8 +47,8 @@ textarea{width:100%;height:62px;font-size:16px;border:2px solid var(--plum);bord
 #detail{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;text-align:left;user-select:text;-webkit-user-select:text}
 /* two devices, one farm (together.js) */
 #film{position:fixed;display:none;image-rendering:auto;background:#000}.guest #film{display:block}.guest #canvas{display:none}
-#friend{position:fixed;left:50%;transform:translateX(-50%);bottom:max(env(safe-area-inset-bottom),10px);z-index:2;display:none;font:700 16px/1.2 var(--face);min-height:44px;padding:8px 18px;border:3px solid var(--plum);border-radius:12px;background:var(--sun);color:var(--plum)}
-[data-mode=title] #friend:not([hidden]),[data-mode=menu] #friend:not([hidden]){display:block}#friend.on{background:#b9e07a;left:max(env(safe-area-inset-left),6px);top:max(env(safe-area-inset-top),6px);bottom:auto;transform:none;min-height:0;font-size:12px;padding:4px 8px;border-width:2px}      /* once together: a small sign in the corner, never over a button of the game */
+#friend{position:fixed;left:max(env(safe-area-inset-left),10px);bottom:max(env(safe-area-inset-bottom),10px);z-index:2;display:none;max-width:104px;font:700 14px/1.2 var(--face);min-height:44px;padding:6px 8px;border:3px solid var(--plum);border-radius:12px;background:var(--sun);color:var(--plum)}
+[data-mode=title] #friend:not([hidden]),[data-mode=menu] #friend:not([hidden]){display:block}#friend.on{background:#b9e07a;left:max(env(safe-area-inset-left),6px);top:max(env(safe-area-inset-top),6px);bottom:auto;max-width:none;min-height:0;font-size:12px;padding:4px 8px;border-width:2px}      /* once together: a small sign in the corner, never over a button of the game */
 #matecode{font:700 34px/1 var(--face);letter-spacing:.06em;min-height:4px}#matetype{font:700 20px/1 var(--face);width:7em;text-align:center;padding:9px;border:3px solid var(--plum);border-radius:12px;background:#fff3dc;color:var(--plum);user-select:text;-webkit-user-select:text}
 #hintjoin{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:2;margin:0;max-width:92vw;padding:8px 16px;border-radius:12px;background:var(--peach);color:var(--plum);border:3px solid var(--plum);text-align:center}
 </style>
@@ -73,6 +73,6 @@ textarea{width:100%;height:62px;font-size:16px;border:2px solid var(--plum);bord
 <section id="mate" class="cover over" hidden><div class="card"><h1>Play with a friend</h1><p id="matesay" aria-live="polite"></p><p id="matecode"></p><button id="matemake">Make a room</button><button id="matecopy" hidden>Send the link</button><button id="mateleave" class="plain" hidden>Close the room</button><div id="matejoin"><p>or join a friend's farm</p><input id="matetype" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" placeholder="CODE"><button id="matego">Join</button></div><button id="mateclose" class="plain">Back to the game</button></div></section>
 <section id="knock" class="cover" hidden><div class="card"><h1>Shimmer Fields</h1><p id="knocksay" aria-live="polite"></p></div></section>
 <p id="hintjoin" hidden>You are Player 2. Press <b>Start</b> (≡, or Tab on a keyboard) on the farm or in town to join.</p>
-<script src="saves.js?v=f2f964d7"></script><script src="pad.js?v=1f04ad13"></script><script src="together.js?v=74cb0f50"></script><script src="page.js?v=57d49ae6"></script>
+<script src="saves.js?v=46ba4b4e"></script><script src="pad.js?v=1f04ad13"></script><script src="together.js?v=74cb0f50"></script><script src="page.js?v=d36c4bb1"></script>
 </body>
 </html>

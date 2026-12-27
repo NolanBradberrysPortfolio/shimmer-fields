@@ -93,7 +93,7 @@ async function work() {
     }
     if (wanted()) { got = 0; want = size(files.packs[n]); show(); }
     try { const data = await bring(files.packs[n]); engine.copyToFS(home(n), data); here.add(n); arrived.push(n); }
-    catch (e) { note(n, e); if (wanted()) $('waitsay').textContent = 'The line is bad. Trying again…'; line.push(n); await new Promise(r => setTimeout(r, 4000)); }
+    catch (e) { note(n, e); if (wanted()) { $('waitsay').textContent = 'The line is bad. Trying again…'; line.unshift(n); } else line.push(n); await new Promise(r => setTimeout(r, 4000)); }
     await new Promise(r => setTimeout(r, waiting ? 0 : 150));        /* the game comes first */
   }
   busy = false;
@@ -180,6 +180,7 @@ window.phone = {
     if (say) { waiting = { names, say, from: performance.now() }; $('waitsay').textContent = `On the way to ${say}…`; $('wait').hidden = false; got = 0; show(); }
     work();
   },
+  knows: n => !!files.packs[n],                                                                                   /* is there such a section in this build? */
   come() { if (waiting) { (times.doors ??= []).push([waiting.say, Math.round(performance.now() - waiting.from)]); report(); } waiting = null; $('wait').hidden = true; canvas.focus(); },
   bad(name) {
     note('section not taken:', name);
@@ -249,5 +250,15 @@ $('more').addEventListener('pointerdown', e => { $('rest').hidden = !$('rest').h
 if (matchMedia('(pointer: coarse)').matches) thumbs(true); else fit();
 addEventListener('touchstart', () => { if (![...pad.real()].some(Boolean)) thumbs(true); }, { passive: true });
 addEventListener('gamepadconnected', e => { if (e.gamepad !== pad.pad && !e.gamepad.page) thumbs(false); });
-go(0.02, 400); load().catch(fail);
+/* one tab plays: two would write over each other's farm. The lock goes with the tab. A page that is just being loaded again lets go a moment late. */
+async function alone() {
+  if (!navigator.locks) return true;
+  for (let i = 0; i < 10; i++) {
+    const mine = await new Promise(yes => { try { navigator.locks.request('shimmer-farm', { ifAvailable: true }, l => { yes(!!l); return l ? new Promise(() => {}) : undefined; }).catch(() => yes(true)); } catch (e) { yes(true); } });      /* not allowed here: play on as before */
+    if (mine) return true; await new Promise(r => setTimeout(r, 400));
+  }
+  return false;
+}
+go(0.02, 400);
+alone().then(ok => { if (ok) return load(); $('why').textContent = 'The game is open in another tab'; $('detail').textContent = 'Close that one, then start again here.'; $('broken').hidden = false; }).catch(fail);
 })();

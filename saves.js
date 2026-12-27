@@ -53,7 +53,11 @@
     /* at the start the game tells which farms its own folder holds; back come those only this copy still has */
     async missing(files) {
       const out = [];
-      for (const f in files) await this.saved(f, files[f].text, files[f].label);
+      for (const f in files) {                              /* the page was closed before its folder was written: the folder has exactly the save before this copy's. This copy is the farm. */
+        const r = await this.store.get(f), s = await this.store.get('spare~' + f), mark = sum(files[f].text);
+        if (r && s && r.fid && r.fid === s.fid && r.sum !== mark && s.sum === mark) out.push({ file: f, text: await open(r.gz), fresh: false });
+        else await this.saved(f, files[f].text, files[f].label);
+      }
       for (const r of await this.store.all()) if (!files[r.name] && !r.name.startsWith('spare~')) out.push({ file: r.name, text: await open(r.gz), fresh: false });
       return out;
     }
