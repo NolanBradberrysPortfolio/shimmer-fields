@@ -11,7 +11,7 @@
     }
     list() {
       const real = [...this.real()].filter(Boolean), mine = real.length || !this.on ? real : [this.pad];
-      return this.friend ? [mine[0] || this.idle, this.friend] : mine;                       /* a friend on another device is always the SECOND controller, also when the first player has only a keyboard */
+      return this.friend ? [mine[0] || this.idle, this.away && mine[1] || this.friend] : mine;                       /* a friend on another device is always the SECOND controller, also when the first player has only a keyboard */
     }
     pair(nav, win) {
       const twin = (i, id) => ({ id, index: i, page: true, connected: true, mapping: 'standard', timestamp: this.now(), axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, button) });

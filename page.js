@@ -79,7 +79,7 @@ async function tidy() {                                     /* packs of older ve
 }
 
 /* ---- sections. live: they come while you play. boot: all but the songs before the game starts (where live does not work). */
-let line = [], arrived = [], busy = false; const here = new Set(), asked = new Set();
+let line = [], arrived = [], busy = false; const here = new Set(), asked = new Set(), without = new Map();      /* without: how often a wanted song did not come */
 function mode() { try { return location.hash.includes('boot') || localStorage.getItem('shimmer-mode') === 'boot' ? 'boot' : files.mode || 'live'; } catch (e) { return files.mode || 'live'; } }
 const home = n => '/sections/' + files.packs[n].file;
 async function work() {
@@ -93,7 +93,7 @@ async function work() {
     }
     if (wanted()) { got = 0; want = size(files.packs[n]); show(); }
     try { const data = await bring(files.packs[n]); engine.copyToFS(home(n), data); here.add(n); arrived.push(n); }
-    catch (e) { note(n, e); if (wanted()) { $('waitsay').textContent = 'The line is bad. Trying again…'; line.unshift(n); } else line.push(n); await new Promise(r => setTimeout(r, 4000)); }
+    catch (e) { note(n, e); if (n.startsWith('music:')) without.set(n, (without.get(n) || 0) + 1); if (wanted() && !window.phone.without(n)) { $('waitsay').textContent = 'The line is bad. Trying again…'; line.unshift(n); } else line.push(n); await new Promise(r => setTimeout(r, 4000)); }
     await new Promise(r => setTimeout(r, waiting ? 0 : 150));        /* the game comes first */
   }
   busy = false;
@@ -157,7 +157,7 @@ window.phone = {
   hello(t) { saves.missing(JSON.parse(t)).then(l => { give.push(...l); ready = true; cloud(); }, note); },      /* {file: {text, label}} of its own folder */
   thumbs: false,
   wide: () => wide + ' ' + corner,
-  mode(m) { if (document.body.dataset.mode !== m) { document.body.dataset.mode = m; if (m === 'title' || m === 'talk') pad.free(); } },      /* walk, wilds, play (a minigame), menu, talk, title: which buttons are of use */
+  mode(m, f) { document.body.dataset.friend = f || m; if (document.body.dataset.mode !== m) { document.body.dataset.mode = m; if (m === 'title' || m === 'talk') pad.free(); } },      /* walk, wilds, play (a minigame), menu, talk, title: which buttons are of use */
   sheet() { $('sheet').hidden = false; pad.free(); sheet(); },
   step(k) { stamp(k); if (k === 'game') { go(0.95, 2500); $('say').textContent = 'Lighting the lanterns…'; } else if (k === 'title') { go(1, 100); setTimeout(() => { $('start').hidden = true; canvas.focus(); report(); }, 120); } },      /* the game tells how far it is */
   reading(k) { if (waiting) { waiting.reading = k; show(); } },                                                   /* the rest of the scripts, behind the waiting card */
@@ -180,6 +180,7 @@ window.phone = {
     if (say) { waiting = { names, say, from: performance.now() }; $('waitsay').textContent = `On the way to ${say}…`; $('wait').hidden = false; got = 0; show(); }
     work();
   },
+  without: n => (without.get(n) || 0) > 1,                                                                          /* a song that failed twice: the door opens without it, it goes on coming */
   knows: n => !!files.packs[n],                                                                                   /* is there such a section in this build? */
   come() { if (waiting) { (times.doors ??= []).push([waiting.say, Math.round(performance.now() - waiting.from)]); report(); } waiting = null; $('wait').hidden = true; canvas.focus(); },
   bad(name) {
